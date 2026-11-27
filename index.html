@@ -160,6 +160,8 @@
                 <label data-i18n="img.quality">Qualità (JPG/WEBP/AVIF)</label>
                 <input type="range" id="qualityRange" min="1" max="100" value="90">
                 <div style="text-align:right; font-size:12px; color:var(--text-muted)"><span data-i18n="common.value">Valore:</span> <span id="qualityValue">90</span>%</div>
+                <label data-i18n="common.fileName">Nome del file</label>
+                <input type="text" id="fileName-img" class="fileNameInput" data-i18n-ph="ph.fileName" placeholder="es. foto-vacanze" maxlength="120" spellcheck="false" autocomplete="off">
             </div>
             <div id="progress-container-img" style="display:none; margin:15px 0;">
                 <div style="background:var(--range-bg); height:8px; border-radius:4px; overflow:hidden;">
@@ -208,6 +210,8 @@
                         <option value="webm">WEBM Audio</option>
                     </select>
                 </div>
+                <label data-i18n="common.fileName">Nome del file</label>
+                <input type="text" id="fileName-video" class="fileNameInput" data-i18n-ph="ph.fileName" placeholder="es. mio-video" maxlength="120" spellcheck="false" autocomplete="off">
             </div>
             <div id="progress-container-video" style="display:none; margin-top:20px;">
                 <div style="background:var(--range-bg); height:8px; border-radius:4px; overflow:hidden;">
@@ -243,6 +247,8 @@
                     <option value="m4a">M4A (Apple)</option>
                     <option value="webm">WEBM Audio</option>
                 </select>
+                <label data-i18n="common.fileName">Nome del file</label>
+                <input type="text" id="fileName-audio" class="fileNameInput" data-i18n-ph="ph.fileName" placeholder="es. canzone" maxlength="120" spellcheck="false" autocomplete="off">
             </div>
             <div id="progress-container-audio" style="display:none; margin-top:20px;">
                 <div style="background:var(--range-bg); height:8px; border-radius:4px; overflow:hidden;">
@@ -292,6 +298,8 @@
                         <option value="8" selected>8 mm</option>
                         <option value="15">15 mm</option>
                     </select>
+                <label data-i18n="common.fileName">Nome del file</label>
+                <input type="text" id="fileName-pdfimg" class="fileNameInput" data-i18n-ph="ph.fileName" placeholder="es. documento" maxlength="120" spellcheck="false" autocomplete="off">
                 </div>
                 <div id="progress-container-pdfimg" style="display:none; margin-top:20px;">
                     <div style="background:var(--range-bg); height:8px; border-radius:4px; overflow:hidden;">
@@ -333,6 +341,8 @@
                         <option value="15" selected>15 mm</option>
                         <option value="25">25 mm</option>
                     </select>
+                <label data-i18n="common.fileName">Nome del file</label>
+                <input type="text" id="fileName-pdftxt" class="fileNameInput" data-i18n-ph="ph.fileName" placeholder="es. documento" maxlength="120" spellcheck="false" autocomplete="off">
                 </div>
                 <div id="progress-container-pdftxt" style="display:none; margin-top:20px;">
                     <div style="background:var(--range-bg); height:8px; border-radius:4px; overflow:hidden;">
@@ -362,6 +372,8 @@
             <div class="options" id="optionsPanel-iso" style="opacity:0.5; pointer-events:none;">
                 <label data-i18n="iso.volName">Nome volume</label>
                 <input type="text" id="isoVolName" maxlength="16" value="MY_VOLUME" style="width:100%; padding:9px 12px; border-radius:10px; background:var(--field-bg); color:var(--field-color); border:1px solid var(--glass-border);">
+                <label data-i18n="common.fileName">Nome del file</label>
+                <input type="text" id="fileName-iso" class="fileNameInput" data-i18n-ph="ph.fileName" placeholder="es. disco" maxlength="120" spellcheck="false" autocomplete="off">
             </div>
             <div id="progress-container-iso" style="display:none; margin-top:20px;">
                 <div style="background:var(--range-bg); height:8px; border-radius:4px; overflow:hidden;">
@@ -463,7 +475,7 @@
             <div class="setting-row" data-newui="1">
                 <span class="setting-label" data-i18n="set.appsDl">⬇️ Scarica app</span>
                 <div class="setting-actions">
-                    <a class="setting-btn" href="https://archive.org/download/studio-converter-pro-win-32-x-64.7z/StudioSetup.exe" target="_blank" rel="noopener" data-i18n="btn.desktopShort">💻 Desktop</a>
+                    <a class="setting-btn" href="StudioSetup.exe" target="_blank" rel="noopener" data-i18n="btn.desktopShort">💻 Desktop</a>
                     <a class="setting-btn apk" href="https://github.com/pnx9-lab/studio-converter-pro/releases/download/apk/studiopro.apk" download="studiopro.apk" target="_blank" rel="noopener" data-i18n="btn.apkShort">📱 APK</a>
                 </div>
             </div>
@@ -642,7 +654,7 @@
     </div>
 
 <script>
-    const CURRENT_VERSION = "6.3.0";
+    const CURRENT_VERSION = "6.3.1";
     const VERSION_URL = "version.json";
     // In app Android il controllo aggiornamenti va a GitHub (raw): nessuna dipendenza dal sito
     const UPDATE_URL_GH = "https://raw.githubusercontent.com/pnx9-lab/studio-converter-pro/main/version.json";
@@ -705,7 +717,7 @@
             "pdf.emptyTxt": "⚠️ Il file di testo è vuoto",
             "toast.badFile": "⚠️ File non valido per questa sezione",
             "common.convertTo": "Converti in", "common.audioFormat": "Formato Audio",
-            "common.value": "Valore:", "common.change": "← Cambia", "common.convert": "CONVERTI",
+            "common.value": "Valore:", "common.fileName": "Nome del file", "ph.fileName": "es. foto-vacanze", "toast.needName": "✍️ Scrivi un nome per il file, poi premi Converti", "common.change": "← Cambia", "common.convert": "CONVERTI",
             "opt.ico": "ICO (Icona)", "opt.gif": "GIF Animata",
             "opt.3gp": "3GP (Mobile Vecchio)", "opt.extract": "🎵 Estrai Audio (MP3/WAV/FLAC...)",
             "opt.mp3": "MP3 (Compresso)", "opt.flac": "FLAC (Alta Qualità)",
@@ -846,7 +858,7 @@
             "pdf.emptyTxt": "⚠️ The text file is empty",
             "toast.badFile": "⚠️ Invalid file for this section",
             "common.convertTo": "Convert to", "common.audioFormat": "Audio Format",
-            "common.value": "Value:", "common.change": "← Change", "common.convert": "CONVERT",
+            "common.value": "Value:", "common.fileName": "File name", "ph.fileName": "e.g. holiday-photo", "toast.needName": "✍️ Type a file name, then tap Convert", "common.change": "← Change", "common.convert": "CONVERT",
             "opt.ico": "ICO (Icon)", "opt.gif": "Animated GIF",
             "opt.3gp": "3GP (Old Mobile)", "opt.extract": "🎵 Extract Audio (MP3/WAV/FLAC...)",
             "opt.mp3": "MP3 (Compressed)", "opt.flac": "FLAC (High Quality)",
@@ -1021,6 +1033,16 @@
     } catch (e) { }
 
     const NEWS = [
+        { version: "6.3.1", date: "2026-11-26", items: {
+            it: [
+                "✍️ Nuovo campo 'Nome del file': prima di convertire scegli tu il nome del file",
+                "🛡️ I file non si sovrascrivono più: se il nome esiste già viene salvato come 'nome (2)'"
+            ],
+            en: [
+                "✍️ New 'File name' field: pick the file name before converting",
+                "🛡️ Files are no longer overwritten: if the name already exists it is saved as 'name (2)'"
+            ]
+        }},
         { version: "6.3.0", date: "2026-10-30", items: {
             it: [
                 "🌗 Nuovo tema Sistema: segue lo sfondo chiaro/scuro del dispositivo",
@@ -2221,16 +2243,68 @@
             } catch (e4) { done(reject, e4); }
         });
     }
+    // ---- NOME DEL FILE (lo scrive l'utente prima di convertire) ----
+    const NAME_EXT = /\.(png|jpe?g|webp|avif|gif|bmp|ico|tiff?|mp3|wav|ogg|oga|opus|m4a|aac|flac|mp4|webm|mov|mkv|avi|3gp|m4v|pdf|iso|img)$/i;
+    function cleanName(raw) {
+        let n = String(raw == null ? '' : raw);
+        n = n.replace(/[\\/:*?"<>|\u0000-\u001f]+/g, ' ').replace(/\s+/g, ' ').trim();
+        n = n.replace(/[. ]+$/g, '').replace(/^[. ]+/, '');
+        n = n.replace(NAME_EXT, '');
+        if (n.length > 100) n = n.slice(0, 100).replace(/[. ]+$/g, '');
+        return n;
+    }
+    function nameInput(cat) { return document.getElementById('fileName-' + cat); }
+    function fileStem(f) { return cleanName(String((f && f.name) || '').replace(/\.[^.]+$/, '')); }
+    // riempio il campo col nome del file scelto (senza cancellare quello scritto a mano)
+    function suggestName(cat, f) {
+        const el = nameInput(cat);
+        if (!el || !f) return;
+        const now = (el.value || '').trim();
+        if (now && now !== el.dataset.suggested) return;
+        const v = fileStem(f) || 'file';
+        el.value = v;
+        el.dataset.suggested = v;
+    }
+    // controllo prima di convertire: senza nome non si va avanti
+    function requireName(cat) {
+        const el = nameInput(cat);
+        const base = cleanName(el ? el.value : '');
+        if (!base) { showToast(t('toast.needName')); if (el) { try { el.focus(); } catch (e) { } } return false; }
+        if (el) el.value = base;
+        return true;
+    }
+    function outputName(cat, ext, f) {
+        const el = nameInput(cat);
+        let base = cleanName(el ? el.value : '');
+        if (!base) base = fileStem(f) || 'file';
+        if (el) el.value = base;
+        return base + '.' + ext;
+    }
+    // niente sovrascritture quando il browser scarica in automatico:
+    // nome.ext, poi nome (2).ext, nome (3).ext...
+    function uniqueDownloadName(n) {
+        n = n || 'file';
+        let used = {};
+        try { used = JSON.parse(localStorage.getItem('scp_used_names') || '{}') || {}; } catch (e) { used = {}; }
+        const k = (used[n] || 0) + 1;
+        used[n] = k;
+        try { localStorage.setItem('scp_used_names', JSON.stringify(used)); } catch (e) { }
+        if (k === 1) return n;
+        const dot = n.lastIndexOf('.');
+        const base = dot > 0 ? n.slice(0, dot) : n, ext = dot > 0 ? n.slice(dot) : '';
+        return base + ' (' + k + ')' + ext;
+    }
+
     async function downloadBlob(b, n) {
-        if (window.api && window.api.saveFile) { const r = new FileReader(); r.onload = () => window.api.saveFile(r.result, n.split('.').pop().toLowerCase()); r.readAsArrayBuffer(b); addDownload(n, b.size); return; }
         if (await saveBlob(b, n)) { addDownload(n, b.size); return; }
+        const finalName = uniqueDownloadName(n);
         const u = URL.createObjectURL(b);
         const a = document.createElement('a');
         a.href = u;
-        a.download = n;
+        a.download = finalName;
         a.click();
         URL.revokeObjectURL(u);
-        addDownload(n, b.size);
+        addDownload(finalName, b.size);
     }
     function dataUrlToUint8Array(dataUrl) {
         const base64 = dataUrl.split(',')[1];
@@ -2268,7 +2342,7 @@
     function readBytes(file){ if(file.arrayBuffer) return file.arrayBuffer().then(b=>new Uint8Array(b)); return new Promise((res,rej)=>{ const r=new FileReader(); r.onload=()=>res(new Uint8Array(r.result)); r.onerror=()=>rej(r.error); r.readAsArrayBuffer(file); }); }
     document.getElementById('qualityRange').oninput=e=>document.getElementById('qualityValue').textContent=e.target.value;
     dzImg.onclick=()=>{if(!imgF)fImg.click()};
-    fImg.onchange=e=>{ if(!e.target.files[0])return; if(!okFile(e.target.files[0],'img')){showToast(t('toast.badFile')); e.target.value=''; return;} if(!premLimitOk(e.target.files[0])){e.target.value=''; return;} imgF=e.target.files[0]; imgBytes=null;
+    fImg.onchange=e=>{ if(!e.target.files[0])return; if(!okFile(e.target.files[0],'img')){showToast(t('toast.badFile')); e.target.value=''; return;} if(!premLimitOk(e.target.files[0])){e.target.value=''; return;} imgF=e.target.files[0]; imgBytes=null; suggestName('img',imgF);
         if(imgObjUrl){URL.revokeObjectURL(imgObjUrl); imgObjUrl=null;}
         imgObjUrl=URL.createObjectURL(imgF);
         pImg.onload=()=>{oW=pImg.naturalWidth;oH=pImg.naturalHeight};
@@ -2282,6 +2356,7 @@
     };
     document.getElementById('resetBtn-img').onclick=()=>{imgF=null;imgBytes=null;fImg.value='';if(imgObjUrl){URL.revokeObjectURL(imgObjUrl);imgObjUrl=null;}pImg.style.display='none';document.getElementById('dzIcon-img').style.display='block';document.getElementById('dzTitle-img').textContent=t('img.select');document.getElementById('dzTitle-img').removeAttribute('data-custom');oImg.style.opacity=0.5;oImg.style.pointerEvents='none';document.getElementById('resetBtn-img').disabled=true;document.getElementById('convertBtn-img').disabled=true;document.getElementById('progress-container-img').style.display='none'};
     document.getElementById('convertBtn-img').onclick=async()=>{
+        if(!requireName('img')) return;
         const fmt=document.getElementById('formatSelect-img').value, q=document.getElementById('qualityRange').value/100;
         const btn=document.getElementById('convertBtn-img'), pC=document.getElementById('progress-container-img'), pB=document.getElementById('progress-bar-img'), pT=document.getElementById('progress-text-img');
         btn.disabled=true; btn.textContent='...'; btn.setAttribute('data-custom',''); pC.style.display='block'; pB.style.width='10%'; pT.textContent=t('prog.prep');
@@ -2297,7 +2372,7 @@
                 const c=document.createElement('canvas');c.width=32;c.height=32;c.getContext('2d').drawImage(pImg,0,0,32,32);
                 const blob=await canvasToIcoBlob(c);
                 pB.style.width='90%'; pT.textContent=t('prog.save'); await tick();
-                await downloadBlob(blob,'icon.ico');
+                await downloadBlob(blob, outputName('img','ico',imgF));
             } else {
                 pB.style.width='50%'; pT.textContent=t('prog.render'); await tick(30);
                 const c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');
@@ -2307,7 +2382,7 @@
                 c.width=0;c.height=0;
                 if(!blob) throw new Error('toBlob');
                 pB.style.width='90%'; pT.textContent=t('prog.save'); await tick();
-                await downloadBlob(blob,'out.'+fmt);
+                await downloadBlob(blob, outputName('img', fmt==='jpeg'?'jpg':fmt, imgF));
             }
             pB.style.width='100%'; pT.textContent=t('prog.done');
         }catch(e){showToast(t('toast.error') + ((e && e.message) || e)); pC.style.display='none'}
@@ -2319,10 +2394,11 @@
         const dz=document.getElementById('dz-audio'), inp=document.getElementById('fileInput-audio'), opt=document.getElementById('optionsPanel-audio');
         let cur=null;
         dz.onclick=()=>{if(!cur)inp.click()};
-        inp.onchange=e=>{if(e.target.files[0]){if(!okFile(e.target.files[0],'audio')){showToast(t('toast.badFile')); e.target.value=''; return;} if(!premLimitOk(e.target.files[0])){e.target.value=''; return;} cur=e.target.files[0];document.getElementById('dzIcon-audio').style.display='none';document.getElementById('dzTitle-audio').textContent=cur.name;document.getElementById('dzTitle-audio').setAttribute('data-custom','');opt.style.opacity=1;opt.style.pointerEvents='auto';document.getElementById('resetBtn-audio').disabled=false;document.getElementById('convertBtn-audio').disabled=false}};
+        inp.onchange=e=>{if(e.target.files[0]){if(!okFile(e.target.files[0],'audio')){showToast(t('toast.badFile')); e.target.value=''; return;} if(!premLimitOk(e.target.files[0])){e.target.value=''; return;} cur=e.target.files[0];suggestName('audio',cur);document.getElementById('dzIcon-audio').style.display='none';document.getElementById('dzTitle-audio').textContent=cur.name;document.getElementById('dzTitle-audio').setAttribute('data-custom','');opt.style.opacity=1;opt.style.pointerEvents='auto';document.getElementById('resetBtn-audio').disabled=false;document.getElementById('convertBtn-audio').disabled=false}};
         document.getElementById('resetBtn-audio').onclick=()=>{cur=null;inp.value='';document.getElementById('dzIcon-audio').style.display='block';document.getElementById('dzTitle-audio').textContent=t('audio.select');document.getElementById('dzTitle-audio').removeAttribute('data-custom');opt.style.opacity=0.5;opt.style.pointerEvents='none';document.getElementById('resetBtn-audio').disabled=true;document.getElementById('convertBtn-audio').disabled=true;document.getElementById('progress-container-audio').style.display='none'};
         document.getElementById('convertBtn-audio').onclick=async()=>{
             if(!cur)return;
+            if(!requireName('audio')) return;
             const btn=document.getElementById('convertBtn-audio'), pC=document.getElementById('progress-container-audio'), pB=document.getElementById('progress-bar-audio'), pT=document.getElementById('progress-text-audio');
             const fmt=document.getElementById('formatSelect-audio').value;
             btn.disabled=true; btn.textContent='...'; btn.setAttribute('data-custom',''); pC.style.display='block'; pB.style.width='10%'; pT.textContent=t('prog.decode');
@@ -2348,7 +2424,7 @@
                         }
                     }
                 }
-                downloadBlob(blob, 'converted.'+outExt);
+                downloadBlob(blob, outputName('audio', outExt, cur));
                 pB.style.width='100%'; pT.textContent=t('prog.done');
             }catch(e){showToast(t('toast.error')+e.message); pC.style.display='none'}
             finally{btn.disabled=false; btn.removeAttribute('data-custom'); btn.textContent=t('common.convert')}
@@ -2364,13 +2440,14 @@
         const dz=document.getElementById('dz-video'), inp=document.getElementById('fileInput-video'), opt=document.getElementById('optionsPanel-video');
         let cur=null;
         dz.onclick=()=>{if(!cur)inp.click()};
-        inp.onchange=e=>{if(e.target.files[0]){if(!okFile(e.target.files[0],'video')){showToast(t('toast.badFile')); e.target.value=''; return;} if(!premLimitOk(e.target.files[0])){e.target.value=''; return;} cur=e.target.files[0];document.getElementById('dzIcon-video').style.display='none';document.getElementById('dzTitle-video').textContent=cur.name;document.getElementById('dzTitle-video').setAttribute('data-custom','');opt.style.opacity=1;opt.style.pointerEvents='auto';document.getElementById('resetBtn-video').disabled=false;document.getElementById('convertBtn-video').disabled=false}};
+        inp.onchange=e=>{if(e.target.files[0]){if(!okFile(e.target.files[0],'video')){showToast(t('toast.badFile')); e.target.value=''; return;} if(!premLimitOk(e.target.files[0])){e.target.value=''; return;} cur=e.target.files[0];suggestName('video',cur);document.getElementById('dzIcon-video').style.display='none';document.getElementById('dzTitle-video').textContent=cur.name;document.getElementById('dzTitle-video').setAttribute('data-custom','');opt.style.opacity=1;opt.style.pointerEvents='auto';document.getElementById('resetBtn-video').disabled=false;document.getElementById('convertBtn-video').disabled=false}};
         document.getElementById('resetBtn-video').onclick=()=>{cur=null;inp.value='';document.getElementById('dzIcon-video').style.display='block';document.getElementById('dzTitle-video').textContent=t('video.select');document.getElementById('dzTitle-video').removeAttribute('data-custom');opt.style.opacity=0.5;opt.style.pointerEvents='none';document.getElementById('resetBtn-video').disabled=true;document.getElementById('convertBtn-video').disabled=true;document.getElementById('progress-container-video').style.display='none';document.getElementById('audioFormatContainer-video').style.display='none'};
         document.getElementById('formatSelect-video').onchange=e=>{
             document.getElementById('audioFormatContainer-video').style.display=e.target.value==='audio-extract'?'block':'none';
         };
         document.getElementById('convertBtn-video').onclick=async()=>{
             if(!cur)return;
+            if(!requireName('video')) return;
             const btn=document.getElementById('convertBtn-video'), pC=document.getElementById('progress-container-video'), pB=document.getElementById('progress-bar-video'), pT=document.getElementById('progress-text-video');
             let fmt=document.getElementById('formatSelect-video').value;
             btn.disabled=true; btn.textContent='...'; btn.setAttribute('data-custom',''); pC.style.display='block'; pB.style.width='5%'; pT.textContent=t('prog.prep');
@@ -2399,7 +2476,7 @@
                         pB.style.width = '100%';
                         pT.textContent = t('prog.download');
                         if (out.ext !== audioFmt) showToast(t('toast.extractFmt') + out.ext);
-                        await downloadBlob(out.blob, 'extracted.' + out.ext);
+                        await downloadBlob(out.blob, outputName('video', out.ext, cur));
 
                         btn.disabled = false; btn.removeAttribute('data-custom'); btn.textContent = t('common.convert');
                         return;
@@ -2417,7 +2494,7 @@
                 if(fmt==='webm') { mime='video/webm; codecs=vp9'; realFmt='webm'; }
                 const rec=new MediaRecorder(stream,{mimeType:mime}); const chunks=[];
                 rec.ondataavailable=e=>chunks.push(e.data);
-                rec.onstop=()=>{ downloadBlob(new Blob(chunks,{type:mime}), 'converted.'+realFmt); pB.style.width='100%'; pT.textContent=t('prog.done'); btn.disabled=false; btn.removeAttribute('data-custom'); btn.textContent=t('common.convert'); };
+                rec.onstop=()=>{ downloadBlob(new Blob(chunks,{type:mime}), outputName('video', realFmt, cur)); pB.style.width='100%'; pT.textContent=t('prog.done'); btn.disabled=false; btn.removeAttribute('data-custom'); btn.textContent=t('common.convert'); };
                 rec.start(); vid.play();
                 vid.ontimeupdate=()=>{pB.style.width=Math.min((vid.currentTime/vid.duration)*100,99)+'%'; pT.textContent=Math.round((vid.currentTime/vid.duration)*100)+'%'};
                 vid.onended=()=>setTimeout(()=>rec.stop(),500);
@@ -2552,7 +2629,7 @@
             let bad = 0, big = 0;
             Array.prototype.forEach.call(fl, f => { if (okFile(f, 'img')) { if (premLimitOk(f)) files.push(f); else big++; } else bad++; });
             if (bad) showToast(t('toast.badFile'));
-            if (files.length) renderThumbs();
+            if (files.length) { suggestName('pdfimg', files[0]); renderThumbs(); }
         }
         dz.onclick = () => inp.click();
         inp.onchange = e => { addFiles(e.target.files); inp.value = ''; };
@@ -2562,6 +2639,7 @@
         document.getElementById('resetBtn-pdfimg').onclick = () => { files = []; renderThumbs(); };
         document.getElementById('convertBtn-pdfimg').onclick = async () => {
             if (!files.length) return;
+            if (!requireName('pdfimg')) return;
             const btn = document.getElementById('convertBtn-pdfimg'), pC = document.getElementById('progress-container-pdfimg'), pB = document.getElementById('progress-bar-pdfimg'), pT = document.getElementById('progress-text-pdfimg');
             btn.disabled = true; btn.textContent = '...'; btn.setAttribute('data-custom', '');
             pC.style.display = 'block'; pB.style.width = '5%';
@@ -2585,8 +2663,7 @@
                     pB.style.width = Math.round(((i + 1) / files.length) * 90 + 5) + '%';
                 }
                 pdfAddFooter(doc, margin);
-                const base = (files[0].name || 'immagini').replace(/\.[^.]+$/, '');
-                downloadBlob(doc.output('blob'), base + '.pdf');
+                downloadBlob(doc.output('blob'), outputName('pdfimg', 'pdf', files[0]));
                 pB.style.width = '100%'; pT.textContent = t('prog.done');
             } catch (e) { showToast(t('toast.error') + e.message); pC.style.display = 'none'; }
             finally { btn.disabled = false; btn.removeAttribute('data-custom'); btn.textContent = t('common.convert'); }
@@ -2611,6 +2688,7 @@
             readTextSmart(f).then(raw => {
                 txtContent = raw;
                 curT = f;
+                suggestName('pdftxt', f);
                 prev.style.display = 'block';
                 prev.textContent = txtContent.slice(0, 4000) + (txtContent.length > 4000 ? '\n…' : '');
                 document.getElementById('dzIcon-pdftxt').style.display = 'none';
@@ -2633,6 +2711,7 @@
         document.getElementById('resetBtn-pdftxt').onclick = resetTxt;
         document.getElementById('convertBtn-pdftxt').onclick = async () => {
             if (!curT) return;
+            if (!requireName('pdftxt')) return;
             if (!txtContent.trim()) { showToast(t('pdf.emptyTxt')); return; }
             const btn = document.getElementById('convertBtn-pdftxt'), pC = document.getElementById('progress-container-pdftxt'), pB = document.getElementById('progress-bar-pdftxt'), pT = document.getElementById('progress-text-pdftxt');
             btn.disabled = true; btn.textContent = '...'; btn.setAttribute('data-custom', '');
@@ -2680,7 +2759,7 @@
                     if (i % 100 === 0) pB.style.width = Math.min(95, Math.round((i / Math.max(1, lines.length)) * 90) + '%');
                 }
                 pdfAddFooter(doc, margin);
-                downloadBlob(doc.output('blob'), title + '.pdf');
+                downloadBlob(doc.output('blob'), outputName('pdftxt', 'pdf', curT));
                 pB.style.width = '100%'; pT.textContent = t('prog.done');
             } catch (e) { showToast(t('toast.error') + e.message); pC.style.display = 'none'; }
             finally { btn.disabled = false; btn.removeAttribute('data-custom'); btn.textContent = t('common.convert'); }
@@ -2866,6 +2945,7 @@
             if (!okFile(f, 'iso')) { showToast(t('toast.badFile')); return; }
             if (f.size > maxB()) { showToast(isPremium() ? t('toast.isoBig') : t('toast.premLimit')); return; }
             file = f;
+            suggestName('iso', f);
             render();
         }
 
@@ -2877,16 +2957,16 @@
         document.getElementById('resetBtn-iso').onclick = () => { file = null; detected = null; render(); };
         document.getElementById('convertBtn-iso').onclick = async () => {
             if (!file) return;
+            if (!requireName('iso')) return;
             if (file.size > maxB()) { showToast(isPremium() ? t('toast.isoBig') : t('toast.premLimit')); return; }
             const btn = document.getElementById('convertBtn-iso'), pC = document.getElementById('progress-container-iso'), pB = document.getElementById('progress-bar-iso'), pT = document.getElementById('progress-text-iso');
             btn.disabled = true; btn.textContent = '...'; btn.setAttribute('data-custom', '');
             pC.style.display = 'block'; pB.style.width = '10%';
             try {
                 const iso = (detected === null) ? await detectIso() : detected;
-                const base = (file.name || 'image').replace(/\.[^.]+$/, '') || 'image';
                 if (iso) {
                     pB.style.width = '100%'; pT.textContent = t('prog.done');
-                    await downloadBlob(file, base + '.iso');
+                    await downloadBlob(file, outputName('iso', 'iso', file));
                 } else {
                     pT.textContent = t('prog.isoWrap'); pB.style.width = '50%';
                     await new Promise(r => setTimeout(r, 30));
@@ -2896,7 +2976,7 @@
                     const parts = [header, file];
                     if (padLen) parts.push(new Uint8Array(padLen));
                     pB.style.width = '90%';
-                    await downloadBlob(new Blob(parts, { type: 'application/x-iso9660-image' }), base + '.iso');
+                    await downloadBlob(new Blob(parts, { type: 'application/x-iso9660-image' }), outputName('iso', 'iso', file));
                     pT.textContent = t('prog.done'); pB.style.width = '100%';
                 }
             } catch (e) {
