@@ -1,9 +1,9 @@
 {
-  "version": "6.3.1",
-  "apk_version": "6.3.1",
-  "apk_from": "6.3.0",
-  "build": 14,
-  "changes": "6.3.1: nuovo campo 'Nome del file' prima di convertire (immagini, video, audio, PDF, ISO) e file mai sovrascritti: se il nome esiste gia' viene salvato come 'nome (2)'",
+  "version": "6.3.2",
+  "apk_version": "6.3.2",
+  "apk_from": "6.3.1",
+  "build": 15,
+  "changes": "6.3.2: conversione nel formato VERO per video (AVI, MKV, MOV, 3GP, GIF), immagini (AVIF, BMP, GIF) e audio (OGG, FLAC, AAC, M4A, WEBM); MP4/MOV/MKV piu' veloci (copia senza ricodifica)",
   "apk_url": "https://github.com/pnx9-lab/studio-converter-pro/releases/download/apk/studiopro.apk",
   "download_url": "https://github.com/pnx9-lab/studio-converter-pro/releases"
 }

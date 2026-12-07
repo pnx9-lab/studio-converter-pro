@@ -654,7 +654,7 @@
     </div>
 
 <script>
-    const CURRENT_VERSION = "6.3.1";
+    const CURRENT_VERSION = "6.3.2";
     const VERSION_URL = "version.json";
     // In app Android il controllo aggiornamenti va a GitHub (raw): nessuna dipendenza dal sito
     const UPDATE_URL_GH = "https://raw.githubusercontent.com/pnx9-lab/studio-converter-pro/main/version.json";
@@ -778,6 +778,10 @@
             "prog.gifFallback": "GIF non supportata nativamente, uso WEBM...",
             "prog.fallbackWebm": "non supportato, fallback WEBM...",
             "err.extract": "Estrazione audio fallita: ", "err.loadVideo": "File video non leggibile da questo browser", "err.network": "Errore rete",
+            "err.imgFmt": "Formato immagine non supportato da questo browser.",
+            "err.audioFmt": "Impossibile creare il formato audio richiesto: motore FFmpeg non disponibile.",
+            "err.videoFmt": "Questo browser non riesce a creare il formato video richiesto.",
+            "err.ffmpegBig": "Per AVI, 3GP e GIF serve FFmpeg: il file deve essere sotto i 500 MB.",
             "nav.folder": "Cartella",
             "nav.settings": "Impostazioni",
             "set.title": "⚙️ Impostazioni",
@@ -919,6 +923,10 @@
             "prog.gifFallback": "GIF not supported natively, using WEBM...",
             "prog.fallbackWebm": "not supported, falling back to WEBM...",
             "err.extract": "Audio extraction failed: ", "err.loadVideo": "Video file cannot be read by this browser", "err.network": "Network error",
+            "err.imgFmt": "Image format not supported by this browser.",
+            "err.audioFmt": "Cannot create the requested audio format: FFmpeg engine unavailable.",
+            "err.videoFmt": "This browser cannot create the requested video format.",
+            "err.ffmpegBig": "AVI, 3GP and GIF need FFmpeg: the file must be under 500 MB.",
             "nav.folder": "Folder",
             "nav.settings": "Settings",
             "set.title": "⚙️ Settings",
@@ -1033,6 +1041,20 @@
     } catch (e) { }
 
     const NEWS = [
+        { version: "6.3.2", date: "2026-12-07", items: {
+            it: [
+                "🎬 Conversione nel formato vero: AVI, MKV, MOV, 3GP e GIF non escono più come MP4/WebM",
+                "🖼️ AVIF, BMP e GIF sono immagini vere (prima il browser salvava un PNG rinominato)",
+                "🎵 OGG, FLAC, AAC, M4A e WEBM audio nel formato corretto",
+                "⚡ MP4/MOV/MKV più veloci: i codec compatibili vengono copiati senza ricodifica"
+            ],
+            en: [
+                "🎬 Real format conversion: AVI, MKV, MOV, 3GP and GIF no longer come out as MP4/WebM",
+                "🖼️ AVIF, BMP and GIF are real images (before, the browser saved a renamed PNG)",
+                "🎵 OGG, FLAC, AAC, M4A and WEBM audio in the correct format",
+                "⚡ MP4/MOV/MKV faster: compatible codecs are copied without re-encoding"
+            ]
+        }},
         { version: "6.3.1", date: "2026-11-26", items: {
             it: [
                 "✍️ Nuovo campo 'Nome del file': prima di convertire scegli tu il nome del file",
@@ -2099,7 +2121,7 @@
 
     // --- ffmpeg.wasm (file in /vendor, serviti dal sito) per formati che il browser non sa fare ---
     const FFMPEG_BASE = '/vendor/';
-    let _ffPromise = null, _ffLog = [], _ffEncoders = null;
+    let _ffPromise = null, _ffLog = [], _ffEncoders = null, _ffPctHandler = null;
     function loadFFmpegLib() {
         return new Promise((resolve, reject) => {
             if (window.FFmpeg && window.FFmpeg.createFFmpeg) return resolve();
@@ -2136,7 +2158,7 @@
                 mainName: 'main', // core single-thread (funziona anche senza SharedArrayBuffer)
                 log: false,
                 logger: (e) => { if (e && e.message) { _ffLog.push(String(e.message)); if (_ffLog.length > 3000) _ffLog.shift(); } },
-                progress: (p) => { if (onPct && p && typeof p.ratio === 'number' && isFinite(p.ratio)) onPct(40 + Math.max(0, Math.min(1, p.ratio)) * 58); }
+                progress: (p) => { if (_ffPctHandler && p && typeof p.ratio === 'number' && isFinite(p.ratio)) _ffPctHandler(40 + Math.max(0, Math.min(1, p.ratio)) * 58); }
             });
             await ff.load();
             window._ffInstance = ff;
@@ -2175,17 +2197,153 @@
         const inn = 'in_' + stamp + '.' + ((file.name || '').split('.').pop() || 'bin');
         const outN = 'out_' + stamp + '.' + fmt;
         ff.FS('writeFile', inn, await window.FFmpeg.fetchFile(file));
+        _ffPctHandler = onPct || null;
         try {
             await ff.run.apply(ff, ffmpegArgs(fmt, inn, outN));
             const data = ff.FS('readFile', outN);
-            const blob = new Blob([data.buffer], { type: getAudioMime(fmt) });
+            const blob = new Blob([data], { type: getAudioMime(fmt) });
             if (!blob.size) throw new Error('output vuoto');
             if (onPct) onPct(99);
             return { blob: blob, ext: fmt };
         } finally {
+            _ffPctHandler = null;
             try { ff.FS('unlink', inn); } catch (e) { }
             try { ff.FS('unlink', outN); } catch (e) { }
         }
+    }
+    // --- Conversione VERA del formato richiesto (non solo il nome del file) ---
+    // MP4/MOV/MKV/WEBM: mediabunny + WebCodecs (contenitori reali, copia quando possibile)
+    // AVI/3GP/GIF: ffmpeg.wasm (unici encoder in grado di produrli nel browser)
+    const VIDEO_MIME = { mp4: 'video/mp4', mov: 'video/quicktime', webm: 'video/webm', mkv: 'video/x-matroska', avi: 'video/x-msvideo', '3gp': 'video/3gpp', gif: 'image/gif' };
+    let _mbPromise = null;
+    function loadMediaBunny() {
+        if (!_mbPromise) {
+            _mbPromise = import('/vendor/mediabunny.js').catch(e => { _mbPromise = null; throw e; });
+        }
+        return _mbPromise;
+    }
+    function hasWebCodecs() {
+        return typeof window.VideoEncoder === 'function' && typeof window.AudioEncoder === 'function';
+    }
+    async function convertVideoMB(file, fmt, onPct) {
+        const mb = await loadMediaBunny();
+        const input = new mb.Input({ source: new mb.BlobSource(file), formats: mb.ALL_FORMATS });
+        const target = new mb.BufferTarget();
+        let outFormat, vOpts = {}, aOpts = {};
+        if (fmt === 'mp4') {
+            outFormat = new mb.Mp4OutputFormat();
+            vOpts = { codec: 'avc', hardwareAcceleration: 'prefer-hardware' };
+            aOpts = { codec: 'aac' };
+        } else if (fmt === 'mov') {
+            outFormat = new mb.MovOutputFormat();
+            vOpts = { codec: 'avc', hardwareAcceleration: 'prefer-hardware' };
+            aOpts = { codec: 'aac' };
+        } else if (fmt === 'mkv') {
+            outFormat = new mb.MkvOutputFormat();
+        } else if (fmt === 'webm') {
+            outFormat = new mb.WebMOutputFormat();
+            vOpts = { codec: 'vp8' };
+            aOpts = { codec: 'opus' };
+        } else {
+            throw new Error('formato');
+        }
+        const output = new mb.Output({ format: outFormat, target });
+        const conv = await mb.Conversion.init({ input, output, video: vOpts, audio: aOpts });
+        if (conv.isValid === false) throw new Error('conversione non valida');
+        conv.onProgress = p => { if (typeof p === 'number' && isFinite(p)) onPct(Math.max(1, Math.min(99, Math.round(p * 100)))); };
+        await conv.execute();
+        const buf = target.buffer;
+        if (!buf || !buf.byteLength) throw new Error('output vuoto');
+        return new Blob([buf], { type: VIDEO_MIME[fmt] || 'application/octet-stream' });
+    }
+    const FFMPEG_VIDEO_MAX = 500 * 1024 * 1024;
+    function ffmpegVideoArgs(fmt, inn, out) {
+        const even = 'scale=trunc(iw/2)*2:trunc(ih/2)*2';
+        if (fmt === 'avi') return ['-i', inn, '-vf', even, '-c:v', 'mpeg4', '-q:v', '4', '-c:a', 'libmp3lame', '-b:a', '192k', '-f', 'avi', out];
+        if (fmt === '3gp') return ['-i', inn, '-vf', even, '-c:v', 'mpeg4', '-q:v', '5', '-c:a', 'aac', '-ar', '44100', '-ac', '1', '-f', '3gp', out];
+        if (fmt === 'gif') return ['-i', inn, '-vf', 'fps=10,scale=480:-1:flags=lanczos,split[s0][s1];[s0]palettegen[p];[s1][p]paletteuse', '-f', 'gif', out];
+        if (fmt === 'mov') return ['-i', inn, '-c', 'copy', '-f', 'mov', out];
+        if (fmt === 'mkv') return ['-i', inn, '-c', 'copy', '-f', 'matroska', out];
+        return null;
+    }
+    async function convertVideoFFmpeg(file, fmt, onPct, onMsg) {
+        if (file.size > FFMPEG_VIDEO_MAX) throw new Error(t('err.ffmpegBig'));
+        const ff = await getFFmpeg(onPct);
+        await probeEncoders(ff);
+        const stamp = Date.now();
+        const rawExt = ((file.name || '').split('.').pop() || 'mp4').toLowerCase();
+        const inn = 'vin_' + stamp + '.' + (/^[a-z0-9]{1,5}$/.test(rawExt) ? rawExt : 'mp4');
+        const outN = 'vout_' + stamp + '.' + fmt;
+        const args = ffmpegVideoArgs(fmt, inn, outN);
+        if (!args) throw new Error('formato');
+        if (onMsg) onMsg(t('prog.ffmpegRun'));
+        if (onPct) onPct(3);
+        ff.FS('writeFile', inn, await window.FFmpeg.fetchFile(file));
+        _ffPctHandler = onPct || null;
+        try {
+            await ff.run.apply(ff, ['-hide_banner', '-y'].concat(args));
+            const data = ff.FS('readFile', outN);
+            if (!data || !data.length) throw new Error('output vuoto');
+            return new Blob([data], { type: VIDEO_MIME[fmt] || 'application/octet-stream' });
+        } finally {
+            _ffPctHandler = null;
+            try { ff.FS('unlink', inn); } catch (e) { }
+            try { ff.FS('unlink', outN); } catch (e) { }
+        }
+    }
+    // --- Immagini: AVIF (encoder wasm), BMP e GIF (veri, non PNG rinominati) ---
+    let _avifLib = null;
+    function loadAvif() {
+        if (!_avifLib) {
+            _avifLib = import('/vendor/avif/avif_enc.js').then(async mod => {
+                const factory = mod.default || mod;
+                return await factory({ noInitialRun: true, locateFile: f => '/vendor/avif/' + f });
+            }).catch(e => { _avifLib = null; throw e; });
+        }
+        return _avifLib;
+    }
+    async function canvasToAvifBlob(c, q) {
+        const m = await loadAvif();
+        const img = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+        const out = m.encode(new Uint8Array(img.data.buffer), c.width, c.height, {
+            quality: Math.max(1, Math.min(100, Math.round(q * 100))), qualityAlpha: -1, denoiseLevel: 0,
+            tileColsLog2: 0, tileRowsLog2: 0, speed: 6, subsample: 1, chromaDeltaQ: false,
+            sharpness: 0, tune: 0, enableSharpYUV: false, bitDepth: 8, lossless: false
+        });
+        if (!out || !out.length) throw new Error('AVIF');
+        return new Blob([out], { type: 'image/avif' });
+    }
+    function canvasToBmpBlob(c) {
+        const img = c.getContext('2d').getImageData(0, 0, c.width, c.height);
+        const w = c.width, h = c.height;
+        const row = w * 3, pad = (4 - (row % 4)) % 4, stride = row + pad;
+        const size = 54 + stride * h;
+        const buf = new ArrayBuffer(size), dv = new DataView(buf), u8 = new Uint8Array(buf);
+        dv.setUint8(0, 0x42); dv.setUint8(1, 0x4D); dv.setUint32(2, size, true); dv.setUint32(10, 54, true);
+        dv.setUint32(14, 40, true); dv.setInt32(18, w, true); dv.setInt32(22, h, true);
+        dv.setUint16(26, 1, true); dv.setUint16(28, 24, true); dv.setUint32(34, stride * h, true);
+        dv.setUint32(38, 2835, true); dv.setUint32(42, 2835, true);
+        let p = 54;
+        for (let y = h - 1; y >= 0; y--) {
+            let q = y * w * 4;
+            for (let x = 0; x < w; x++) { u8[p++] = img.data[q + 2]; u8[p++] = img.data[q + 1]; u8[p++] = img.data[q]; q += 4; }
+            p += pad;
+        }
+        return new Blob([buf], { type: 'image/bmp' });
+    }
+    let _gifencPromise = null;
+    async function canvasToGifBlob(c) {
+        if (!_gifencPromise) _gifencPromise = import('/vendor/gifenc.js');
+        const ge = await _gifencPromise;
+        const data = c.getContext('2d').getImageData(0, 0, c.width, c.height).data;
+        const palette = ge.quantize(data, 256);
+        const index = ge.applyPalette(data, palette);
+        const enc = ge.GIFEncoder();
+        enc.writeFrame(index, c.width, c.height, { palette });
+        enc.finish();
+        const bytes = enc.bytes();
+        if (!bytes || !bytes.length) throw new Error('GIF');
+        return new Blob([bytes], { type: 'image/gif' });
     }
     async function extractAudioLocal(file, vid, fmt, onPct, onMsg) {
         const fast = (fmt === 'mp3' || fmt === 'wav');
@@ -2378,9 +2536,16 @@
                 const c=document.createElement('canvas');c.width=pw;c.height=ph;const x=c.getContext('2d');
                 if(fmt==='jpeg'){x.fillStyle='#FFF';x.fillRect(0,0,pw,ph)}
                 x.drawImage(pImg,0,0,pw,ph);
-                const blob=await new Promise(res=>c.toBlob(res,'image/'+fmt,q));
+                let blob = null;
+                if (fmt === 'avif') blob = await canvasToAvifBlob(c, q);
+                else if (fmt === 'bmp') blob = canvasToBmpBlob(c);
+                else if (fmt === 'gif') blob = await canvasToGifBlob(c);
+                else {
+                    blob = await new Promise(res => c.toBlob(res, 'image/' + fmt, q));
+                    if (blob && blob.type !== 'image/' + fmt) blob = null;
+                }
                 c.width=0;c.height=0;
-                if(!blob) throw new Error('toBlob');
+                if(!blob) throw new Error(t('err.imgFmt'));
                 pB.style.width='90%'; pT.textContent=t('prog.save'); await tick();
                 await downloadBlob(blob, outputName('img', fmt==='jpeg'?'jpg':fmt, imgF));
             }
@@ -2403,25 +2568,23 @@
             const fmt=document.getElementById('formatSelect-audio').value;
             btn.disabled=true; btn.textContent='...'; btn.setAttribute('data-custom',''); pC.style.display='block'; pB.style.width='10%'; pT.textContent=t('prog.decode');
             try{
-                const buf = await cur.arrayBuffer();
-                const ctx = new (window.AudioContext||window.webkitAudioContext)();
-                const audioBuf = await ctx.decodeAudioData(buf);
-                pB.style.width='40%'; pT.textContent=t('prog.encoding')+fmt.toUpperCase()+'...';
-                let blob, outExt = fmt;
-                if(fmt==='mp3') blob = new Blob(encodeMP3(audioBuf), {type:'audio/mp3'});
-                else if(fmt==='wav') blob = bufferToWave(audioBuf, audioBuf.length);
-                else {
-                    const mime = getAudioMime(fmt);
-                    if(MediaRecorder.isTypeSupported(mime)) blob = await recordAudioBuffer(audioBuf, mime);
-                    else {
-                        try {
-                            pT.textContent = t('prog.ffmpegDl');
-                            const out = await extractWithFFmpeg(cur, fmt, (pct) => { pB.style.width = Math.max(5, Math.min(99, 35 + pct * 0.6)) + '%'; }, (m) => { pT.textContent = m; });
-                            blob = out.blob; outExt = out.ext;
-                        } catch (eff) {
-                            console.warn('ffmpeg.wasm non disponibile:', eff);
-                            pB.style.width='60%'; pT.textContent=fmt.toUpperCase()+' '+t('prog.noRecorder'); blob = bufferToWave(audioBuf, audioBuf.length); outExt='wav';
-                        }
+                let blob = null, outExt = fmt;
+                if (fmt === 'mp3' || fmt === 'wav') {
+                    const buf = await cur.arrayBuffer();
+                    const ctx = new (window.AudioContext||window.webkitAudioContext)();
+                    const audioBuf = await ctx.decodeAudioData(buf);
+                    try { ctx.close(); } catch (e2) { }
+                    pB.style.width='40%'; pT.textContent=t('prog.encoding')+fmt.toUpperCase()+'...';
+                    blob = fmt === 'mp3' ? new Blob(encodeMP3(audioBuf), {type:'audio/mpeg'}) : bufferToWave(audioBuf, audioBuf.length);
+                } else {
+                    // OGG/FLAC/AAC/M4A/WEBM: solo ffmpeg produce davvero il formato richiesto
+                    pB.style.width='25%'; pT.textContent=t('prog.ffmpegDl');
+                    try {
+                        const out = await extractWithFFmpeg(cur, fmt, (pct) => { pB.style.width = Math.max(5, Math.min(99, 35 + pct * 0.6)) + '%'; }, (m) => { pT.textContent = m; });
+                        blob = out.blob; outExt = out.ext;
+                    } catch (eff) {
+                        console.warn('ffmpeg.wasm non disponibile:', eff);
+                        throw new Error(t('err.audioFmt'));
                     }
                 }
                 downloadBlob(blob, outputName('audio', outExt, cur));
@@ -2486,18 +2649,49 @@
                     }
                 }
                 
-                if(fmt==='gif') { pT.textContent=t('prog.gifFallback'); fmt = 'webm'; }
-                const stream=vid.captureStream();
-                let mime='video/webm; codecs=vp9', realFmt='webm';
-                if(fmt==='mp4'||fmt==='avi'||fmt==='mkv'||fmt==='3gp') { if(MediaRecorder.isTypeSupported('video/mp4; codecs=avc1.42E01E')) { mime='video/mp4; codecs=avc1.42E01E'; realFmt='mp4'; } else if(MediaRecorder.isTypeSupported('video/mp4')) { mime='video/mp4'; realFmt='mp4'; } else { pT.textContent=fmt.toUpperCase()+' '+t('prog.fallbackWebm'); fmt='webm'; } }
-                if(fmt==='mov') { if(MediaRecorder.isTypeSupported('video/mp4')) { mime='video/mp4'; realFmt='mov'; } else { pT.textContent='MOV '+t('prog.fallbackWebm'); fmt='webm'; } }
-                if(fmt==='webm') { mime='video/webm; codecs=vp9'; realFmt='webm'; }
-                const rec=new MediaRecorder(stream,{mimeType:mime}); const chunks=[];
-                rec.ondataavailable=e=>chunks.push(e.data);
-                rec.onstop=()=>{ downloadBlob(new Blob(chunks,{type:mime}), outputName('video', realFmt, cur)); pB.style.width='100%'; pT.textContent=t('prog.done'); btn.disabled=false; btn.removeAttribute('data-custom'); btn.textContent=t('common.convert'); };
-                rec.start(); vid.play();
-                vid.ontimeupdate=()=>{pB.style.width=Math.min((vid.currentTime/vid.duration)*100,99)+'%'; pT.textContent=Math.round((vid.currentTime/vid.duration)*100)+'%'};
-                vid.onended=()=>setTimeout(()=>rec.stop(),500);
+                let outBlob = null, realFmt = fmt;
+                if (fmt === 'mp4' || fmt === 'mov' || fmt === 'mkv' || fmt === 'webm') {
+                    if (hasWebCodecs()) {
+                        try {
+                            pT.textContent = t('prog.prep');
+                            outBlob = await convertVideoMB(cur, fmt, pct => { pB.style.width = Math.max(5, Math.min(99, pct)) + '%'; pT.textContent = pct + '%'; });
+                        } catch (e) {
+                            console.warn('mediabunny:', e);
+                            outBlob = null;
+                        }
+                    }
+                }
+                if (!outBlob) {
+                    try {
+                        outBlob = await convertVideoFFmpeg(cur, fmt, pct => { pB.style.width = Math.max(5, Math.min(99, pct)) + '%'; }, m => { pT.textContent = m; });
+                    } catch (e) {
+                        console.warn('ffmpeg video:', e);
+                        outBlob = null;
+                    }
+                }
+                if (!outBlob && (fmt === 'mp4' || fmt === 'webm')) {
+                    // ultimo ripiego: registrazione in tempo reale, ma solo in un contenitore vero
+                    const stream = vid.captureStream();
+                    const mime = fmt === 'mp4'
+                        ? ['video/mp4; codecs=avc1.42E01E', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m))
+                        : ['video/webm; codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
+                    if (!mime) throw new Error(t('err.videoFmt'));
+                    outBlob = await new Promise((resolve, reject) => {
+                        const rec = new MediaRecorder(stream, { mimeType: mime });
+                        const chunks = [];
+                        rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
+                        rec.onerror = e => reject((e.error && e.error.message) || new Error('recorder'));
+                        rec.onstop = () => resolve(new Blob(chunks, { type: mime }));
+                        rec.start(); vid.currentTime = 0; vid.play();
+                        vid.ontimeupdate = () => { pB.style.width = Math.min((vid.currentTime / vid.duration) * 100, 99) + '%'; pT.textContent = Math.round((vid.currentTime / vid.duration) * 100) + '%'; };
+                        vid.onended = () => setTimeout(() => rec.stop(), 500);
+                    });
+                }
+                if (!outBlob) throw new Error(t('err.videoFmt'));
+                pB.style.width='100%'; pT.textContent=t('prog.download');
+                await downloadBlob(outBlob, outputName('video', realFmt, cur));
+                pB.style.width='100%'; pT.textContent=t('prog.done');
+                btn.disabled=false; btn.removeAttribute('data-custom'); btn.textContent=t('common.convert');
             }catch(e){showToast(t('toast.error')+e.message); pC.style.display='none'; btn.disabled=false; btn.removeAttribute('data-custom'); btn.textContent=t('common.convert')}
         };
     }
