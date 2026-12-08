@@ -91,31 +91,6 @@
                 <div class="feature-card" onclick="switchTab('audio')"><div class="f-icon">🎵</div><h3 data-i18n="feat.audio">Audio</h3><p>MP3, WAV, OGG, AAC, FLAC, M4A.</p></div>
                 <div class="feature-card" onclick="switchTab('pdf')"><div class="f-icon">📄</div><h3 data-i18n="feat.pdf">Convert to PDF</h3><p>Immagini e testo → PDF.</p></div>
             </div>
-            <div id="premium-section" style="display:none; margin-top: 30px; padding-top: 20px; border-top: 1px solid var(--glass-border);">
-                <h3 style="margin: 0 0 5px 0; font-size: 18px;">⭐ Premium</h3>
-                <p style="margin: 0 0 15px 0; color: var(--text-muted); font-size: 13.5px;" data-i18n="prem.sub">Il sito resta gratuito per tutti. Con Premium: file fino a 30GB e conversioni più veloci.</p>
-                <div class="prem-plans">
-                    <div class="prem-card">
-                        <div class="prem-price">5€<span data-i18n="prem.perMonth">/mese</span></div>
-                        <button type="button" class="btn-convert prem-buy" id="premBuyM" data-i18n="prem.buy">⭐ Abbonati</button>
-                    </div>
-                    <div class="prem-card prem-card-best">
-                        <div class="prem-badge" data-i18n="prem.best">2 mesi gratis</div>
-                        <div class="prem-price">60€<span data-i18n="prem.perYear">/anno</span></div>
-                        <button type="button" class="btn-convert prem-buy" id="premBuyY" data-i18n="prem.buy">⭐ Abbonati</button>
-                    </div>
-                </div>
-                <ul class="prem-feats">
-                    <li data-i18n="prem.f1">File fino a 30GB (vs 1GB gratuiti)</li>
-                    <li data-i18n="prem.f2">Conversioni più veloci</li>
-                </ul>
-                <div class="prem-activate-row">
-                    <span data-i18n="prem.have">Hai già una licenza?</span>
-                    <input type="text" id="premKeyInput" placeholder="Codice licenza..." data-i18n-ph="prem.keyPh" maxlength="200" style="max-width:200px;">
-                    <button type="button" id="premActivateBtn" data-i18n="prem.activate">Attiva</button>
-                </div>
-                <div id="premStatus" style="display:none; margin-top:10px; text-align:center; font-weight:600; color:#f59e0b;"></div>
-            </div>
             <div id="coupon-section" style="display:none; margin-top: 25px; padding-top: 18px; border-top: 1px solid var(--glass-border);">
                 <h3 style="margin: 0 0 12px 0; font-size: 18px;" data-i18n="coupon.title">🎟️ Coupon</h3>
                 <p style="margin: 0 0 12px 0; color: var(--text-muted); font-size: 13px;" data-i18n="coupon.sub">Usali al checkout per sconti esclusivi.</p>
@@ -654,7 +629,7 @@
     </div>
 
 <script>
-    const CURRENT_VERSION = "6.3.2";
+    const CURRENT_VERSION = "6.4.0";
     const VERSION_URL = "version.json";
     // In app Android il controllo aggiornamenti va a GitHub (raw): nessuna dipendenza dal sito
     const UPDATE_URL_GH = "https://raw.githubusercontent.com/pnx9-lab/studio-converter-pro/main/version.json";
@@ -703,7 +678,7 @@
             "prem.active": "⭐ Premium attivo", "prem.activeUntil": "Premium attivo fino al", "prem.activeOwner": "⭐ Premium PER SEMPRE",
             "coupon.title": "🎟️ Coupon", "coupon.sub": "Usali al checkout per sconti esclusivi.",
             "coupon.empty": "Nessun coupon attivo al momento", "coupon.copy": "Clicca per copiare",
-            "toast.premLimit": "File oltre 1GB: passa a Premium per 30GB",
+            "toast.premLimit": "File troppo grande: massimo 30 GB",
             "toast.premOk": "✅ Premium attivato!", "toast.premBad": "Codice non valido",
             "toast.premExp": "Licenza scaduta", "toast.premKeyReq": "Inserisci il codice licenza",
             "toast.copied": "Copiato!",
@@ -782,6 +757,11 @@
             "err.audioFmt": "Impossibile creare il formato audio richiesto: motore FFmpeg non disponibile.",
             "err.videoFmt": "Questo browser non riesce a creare il formato video richiesto.",
             "err.ffmpegBig": "Per AVI, 3GP e GIF serve FFmpeg: il file deve essere sotto i 500 MB.",
+            "err.needFolder": "Per i file oltre 1 GB serve una cartella su disco. Scegli la cartella di salvataggio (Chrome o Edge su PC) e riprova.",
+            "folder.bigAsk": "Scegli la cartella dove salvare il file (serve per i video grandi)",
+            "err.extractBig": "L'estrazione audio in memoria arriva a 2 GB. Per video più grandi converti prima il video in MP4.",
+            "err.appBig": "Sul telefono i file oltre 2 GB non entrano in memoria: usa il sito da PC (Chrome o Edge) per i file fino a 30 GB.",
+            "toast.videoMax": "File troppo grande: massimo 30 GB",
             "nav.folder": "Cartella",
             "nav.settings": "Impostazioni",
             "set.title": "⚙️ Impostazioni",
@@ -848,7 +828,7 @@
             "prem.active": "⭐ Premium active", "prem.activeUntil": "Premium active until", "prem.activeOwner": "⭐ Premium FOREVER",
             "coupon.title": "🎟️ Coupons", "coupon.sub": "Use them at checkout for exclusive discounts.",
             "coupon.empty": "No active coupons right now", "coupon.copy": "Click to copy",
-            "toast.premLimit": "File over 1GB: go Premium for 30GB",
+            "toast.premLimit": "File too big: maximum 30 GB",
             "toast.premOk": "✅ Premium activated!", "toast.premBad": "Invalid code",
             "toast.premExp": "License expired", "toast.premKeyReq": "Enter the license key",
             "toast.copied": "Copied!",
@@ -927,6 +907,11 @@
             "err.audioFmt": "Cannot create the requested audio format: FFmpeg engine unavailable.",
             "err.videoFmt": "This browser cannot create the requested video format.",
             "err.ffmpegBig": "AVI, 3GP and GIF need FFmpeg: the file must be under 500 MB.",
+            "err.needFolder": "Files over 1 GB need a folder on disk. Pick the save folder (Chrome or Edge on PC) and try again.",
+            "folder.bigAsk": "Pick the folder where to save the file (needed for large videos)",
+            "err.extractBig": "In-memory audio extraction is limited to 2 GB. For bigger videos, convert the video to MP4 first.",
+            "err.appBig": "On phones, files over 2 GB do not fit in memory: use the website on a PC (Chrome or Edge) for files up to 30 GB.",
+            "toast.videoMax": "File too big: maximum 30 GB",
             "nav.folder": "Folder",
             "nav.settings": "Settings",
             "set.title": "⚙️ Settings",
@@ -966,7 +951,8 @@
     const PREM_CHECKOUT_M = 'https://TUO-STORE.lemonsqueezy.com/checkout/buy/1428572';
     const PREM_CHECKOUT_Y = 'https://TUO-STORE.lemonsqueezy.com/checkout/buy/1428581';
     const PREM_API = 'https://studioconverterpro.pages.dev/premium';
-    const PREM_FREE_MAX = 1024 * 1024 * 1024;
+    // 6.4: niente più limiti Premium: tutti possono convertire file fino a 30 GB
+    const PREM_FREE_MAX = 30 * 1024 * 1024 * 1024;
     const COUPONS = [
         // Esempio: { code: 'BENVENUTO10', it: '-10% sul primo mese', en: '10% off first month' }
     ];
@@ -1041,6 +1027,20 @@
     } catch (e) { }
 
     const NEWS = [
+        { version: "6.4.0", date: "2026-12-08", items: {
+            it: [
+                "🔓 Tolto il blocco Premium: tutti possono convertire file fino a 30 GB",
+                "💾 Video grandi scritti direttamente su disco (Chrome/Edge su PC): niente più limiti di memoria",
+                "⚡ MP4/MOV/MKV senza ricodifica quando i codec sono compatibili: conversione molto più veloce",
+                "📱 App Android: fino a 2 GB in memoria, per i 30 GB usa il sito da PC"
+            ],
+            en: [
+                "🔓 Premium lock removed: everyone can convert files up to 30 GB",
+                "💾 Large videos written directly to disk (Chrome/Edge on PC): no more memory limits",
+                "⚡ MP4/MOV/MKV without re-encoding when codecs match: much faster conversion",
+                "📱 Android app: up to 2 GB in memory, use the website on a PC for 30 GB"
+            ]
+        }},
         { version: "6.3.2", date: "2026-12-07", items: {
             it: [
                 "🎬 Conversione nel formato vero: AVI, MKV, MOV, 3GP e GIF non escono più come MP4/WebM",
@@ -2225,10 +2225,11 @@
     function hasWebCodecs() {
         return typeof window.VideoEncoder === 'function' && typeof window.AudioEncoder === 'function';
     }
-    async function convertVideoMB(file, fmt, onPct) {
-        const mb = await loadMediaBunny();
-        const input = new mb.Input({ source: new mb.BlobSource(file), formats: mb.ALL_FORMATS });
-        const target = new mb.BufferTarget();
+    const VIDEO_STREAM_MIN = 1024 * 1024 * 1024; // oltre 1 GB il video si scrive direttamente su disco
+    const BIG_FILE_MAX = 30 * 1024 * 1024 * 1024; // tetto richiesto: 30 GB
+    const APP_BUFFER_MAX = 2 * 1024 * 1024 * 1024; // oltre, la memoria del telefono non basta
+
+    function mbOutConfig(mb, fmt) {
         let outFormat, vOpts = {}, aOpts = {};
         if (fmt === 'mp4') {
             outFormat = new mb.Mp4OutputFormat();
@@ -2247,11 +2248,51 @@
         } else {
             throw new Error('formato');
         }
-        const output = new mb.Output({ format: outFormat, target });
-        const conv = await mb.Conversion.init({ input, output, video: vOpts, audio: aOpts });
+        return { outFormat, vOpts, aOpts };
+    }
+
+    // Salva man mano sul disco: il file non passa mai tutto dalla RAM (necessario per i 30 GB).
+    async function prepareDiskStream(name) {
+        if (inApp() || !hasDirPicker()) return null;
+        let dir = saveDirHandle;
+        try {
+            if (dir) {
+                if (typeof dir.queryPermission === 'function') {
+                    let p = await dir.queryPermission({ mode: 'readwrite' });
+                    if (p !== 'granted' && typeof dir.requestPermission === 'function') p = await dir.requestPermission({ mode: 'readwrite' });
+                    if (p !== 'granted') dir = null;
+                }
+            }
+            if (!dir) {
+                showToast(t('folder.bigAsk'));
+                dir = await window.showDirectoryPicker({ mode: 'readwrite', id: 'scp-save' });
+                if (typeof dir.queryPermission === 'function') {
+                    let p = await dir.queryPermission({ mode: 'readwrite' });
+                    if (p !== 'granted' && typeof dir.requestPermission === 'function') p = await dir.requestPermission({ mode: 'readwrite' });
+                    if (p !== 'granted') return null;
+                }
+                saveDirHandle = dir;
+                try { await idbSet(dirKey(currentUser()), dir); } catch (e) { }
+                refreshFolderUI(); saveProfile();
+            }
+            const fh = await uniqueFileHandle(dir, name);
+            return { dir: dir, handle: fh, writable: await fh.createWritable(), name: fh.name };
+        } catch (e) {
+            return null;
+        }
+    }
+
+    async function convertVideoMB(file, fmt, onPct, writable) {
+        const mb = await loadMediaBunny();
+        const input = new mb.Input({ source: new mb.BlobSource(file), formats: mb.ALL_FORMATS });
+        const target = writable ? new mb.StreamTarget(writable) : new mb.BufferTarget();
+        const cfg = mbOutConfig(mb, fmt);
+        const output = new mb.Output({ format: cfg.outFormat, target });
+        const conv = await mb.Conversion.init({ input, output, video: cfg.vOpts, audio: cfg.aOpts });
         if (conv.isValid === false) throw new Error('conversione non valida');
         conv.onProgress = p => { if (typeof p === 'number' && isFinite(p)) onPct(Math.max(1, Math.min(99, Math.round(p * 100)))); };
         await conv.execute();
+        if (writable) return null;
         const buf = target.buffer;
         if (!buf || !buf.byteLength) throw new Error('output vuoto');
         return new Blob([buf], { type: VIDEO_MIME[fmt] || 'application/octet-stream' });
@@ -2603,7 +2644,20 @@
         const dz=document.getElementById('dz-video'), inp=document.getElementById('fileInput-video'), opt=document.getElementById('optionsPanel-video');
         let cur=null;
         dz.onclick=()=>{if(!cur)inp.click()};
-        inp.onchange=e=>{if(e.target.files[0]){if(!okFile(e.target.files[0],'video')){showToast(t('toast.badFile')); e.target.value=''; return;} if(!premLimitOk(e.target.files[0])){e.target.value=''; return;} cur=e.target.files[0];suggestName('video',cur);document.getElementById('dzIcon-video').style.display='none';document.getElementById('dzTitle-video').textContent=cur.name;document.getElementById('dzTitle-video').setAttribute('data-custom','');opt.style.opacity=1;opt.style.pointerEvents='auto';document.getElementById('resetBtn-video').disabled=false;document.getElementById('convertBtn-video').disabled=false}};
+        inp.onchange=e=>{
+            const f=e.target.files[0];
+            if(!f)return;
+            if(!okFile(f,'video')){showToast(t('toast.badFile')); e.target.value=''; return;}
+            if(f.size > BIG_FILE_MAX){showToast(t('toast.videoMax')); e.target.value=''; return;}
+            if(!premLimitOk(f)){e.target.value=''; return;}
+            cur=f;suggestName('video',cur);
+            document.getElementById('dzIcon-video').style.display='none';
+            document.getElementById('dzTitle-video').textContent=cur.name;
+            document.getElementById('dzTitle-video').setAttribute('data-custom','');
+            opt.style.opacity=1;opt.style.pointerEvents='auto';
+            document.getElementById('resetBtn-video').disabled=false;
+            document.getElementById('convertBtn-video').disabled=false;
+        };
         document.getElementById('resetBtn-video').onclick=()=>{cur=null;inp.value='';document.getElementById('dzIcon-video').style.display='block';document.getElementById('dzTitle-video').textContent=t('video.select');document.getElementById('dzTitle-video').removeAttribute('data-custom');opt.style.opacity=0.5;opt.style.pointerEvents='none';document.getElementById('resetBtn-video').disabled=true;document.getElementById('convertBtn-video').disabled=true;document.getElementById('progress-container-video').style.display='none';document.getElementById('audioFormatContainer-video').style.display='none'};
         document.getElementById('formatSelect-video').onchange=e=>{
             document.getElementById('audioFormatContainer-video').style.display=e.target.value==='audio-extract'?'block':'none';
@@ -2612,27 +2666,46 @@
             if(!cur)return;
             if(!requireName('video')) return;
             const btn=document.getElementById('convertBtn-video'), pC=document.getElementById('progress-container-video'), pB=document.getElementById('progress-bar-video'), pT=document.getElementById('progress-text-video');
-            let fmt=document.getElementById('formatSelect-video').value;
+            const fmt=document.getElementById('formatSelect-video').value;
+            const outName=outputName('video', fmt, cur);
+            const streamFmt = fmt==='mp4' || fmt==='mov' || fmt==='mkv' || fmt==='webm';
+            let vid=null, disk=null;
+            const ensureVideo = async () => {
+                if (vid) return vid;
+                const v=document.createElement('video');
+                v.src=URL.createObjectURL(cur);
+                v.muted = fmt!=='audio-extract';
+                const loaded = await new Promise(r => {
+                    const to = setTimeout(() => r(false), 30000);
+                    v.onloadeddata = () => { clearTimeout(to); r(true); };
+                    v.onerror = () => { clearTimeout(to); r(false); };
+                    v.load();
+                });
+                if (!loaded) { try { URL.revokeObjectURL(v.src); } catch(e) { } throw new Error(t('err.loadVideo')); }
+                vid=v; return v;
+            };
             btn.disabled=true; btn.textContent='...'; btn.setAttribute('data-custom',''); pC.style.display='block'; pB.style.width='5%'; pT.textContent=t('prog.prep');
             try{
                 const isAudioExtract = fmt==='audio-extract';
-                const vid=document.createElement('video'); vid.src=URL.createObjectURL(cur); vid.muted=!isAudioExtract;
-                const loaded = await new Promise(r => {
-                    const to = setTimeout(() => r(false), 15000);
-                    vid.onloadeddata = () => { clearTimeout(to); r(true); };
-                    vid.onerror = () => { clearTimeout(to); r(false); };
-                    vid.load();
-                });
-                if (!loaded) throw new Error(t('err.loadVideo'));
-                
+                if (isAudioExtract && cur.size > 2*1024*1024*1024) throw new Error(t('err.extractBig'));
+                if (inApp() && streamFmt && cur.size > APP_BUFFER_MAX) throw new Error(t('err.appBig'));
+                if (!inApp() && !isAudioExtract && streamFmt && cur.size >= VIDEO_STREAM_MIN && !hasDirPicker()) throw new Error(t('err.needFolder'));
+
+                // File grandi: si scrive man mano nella cartella scelta, senza tenerlo in RAM
+                if (!isAudioExtract && streamFmt && !inApp() && hasDirPicker() && (cur.size >= VIDEO_STREAM_MIN || saveDirHandle)) {
+                    disk = await prepareDiskStream(outName);
+                    if (!disk && cur.size >= VIDEO_STREAM_MIN) throw new Error(t('err.needFolder'));
+                }
+
                 if(isAudioExtract){
+                    const v = await ensureVideo();
                     const audioFmt=document.getElementById('audioFormatSelect-video').value;
                     pT.textContent=t('prog.extract');
                     pB.style.width='5%';
 
                     try {
                         // Estrazione audio 100% locale: nessun file lascia il dispositivo
-                        const out = await extractAudioLocal(cur, vid, audioFmt, (pct) => {
+                        const out = await extractAudioLocal(cur, v, audioFmt, (pct) => {
                             pB.style.width = Math.max(5, Math.min(99, pct)) + '%';
                         }, (msg) => { pT.textContent = msg; });
 
@@ -2648,19 +2721,36 @@
                         throw new Error(t('err.extract') + (e.message || e.toString()));
                     }
                 }
-                
+
                 let outBlob = null, realFmt = fmt;
-                if (fmt === 'mp4' || fmt === 'mov' || fmt === 'mkv' || fmt === 'webm') {
-                    if (hasWebCodecs()) {
-                        try {
-                            pT.textContent = t('prog.prep');
-                            outBlob = await convertVideoMB(cur, fmt, pct => { pB.style.width = Math.max(5, Math.min(99, pct)) + '%'; pT.textContent = pct + '%'; });
-                        } catch (e) {
-                            console.warn('mediabunny:', e);
-                            outBlob = null;
+                if (streamFmt && hasWebCodecs()) {
+                    try {
+                        pT.textContent = t('prog.prep');
+                        if (disk) {
+                            try {
+                                await convertVideoMB(cur, fmt, pct => { pB.style.width = Math.max(5, Math.min(99, pct)) + '%'; pT.textContent = pct + '%'; }, disk.writable);
+                            } catch (e) {
+                                try { await disk.writable.abort(); } catch (e2) { }
+                                try { await disk.dir.removeEntry(disk.name); } catch (e2) { }
+                                disk = null;
+                                throw e;
+                            }
+                            let doneSize = 0;
+                            try { doneSize = (await disk.handle.getFile()).size; } catch (e2) { }
+                            addDownload(disk.name, doneSize);
+                            pB.style.width = '100%'; pT.textContent = t('prog.done');
+                            btn.disabled = false; btn.removeAttribute('data-custom'); btn.textContent = t('common.convert');
+                            return;
                         }
+                        outBlob = await convertVideoMB(cur, fmt, pct => { pB.style.width = Math.max(5, Math.min(99, pct)) + '%'; pT.textContent = pct + '%'; });
+                    } catch (e) {
+                        console.warn('mediabunny:', e);
+                        if (disk) { try { await disk.writable.abort(); } catch (e2) { } try { await disk.dir.removeEntry(disk.name); } catch (e2) { } disk = null; }
+                        if (cur.size >= VIDEO_STREAM_MIN) throw e;
+                        outBlob = null;
                     }
                 }
+                if (disk) { try { await disk.writable.abort(); } catch (e) { } try { await disk.dir.removeEntry(disk.name); } catch (e) { } disk = null; }
                 if (!outBlob) {
                     try {
                         outBlob = await convertVideoFFmpeg(cur, fmt, pct => { pB.style.width = Math.max(5, Math.min(99, pct)) + '%'; }, m => { pT.textContent = m; });
@@ -2671,7 +2761,8 @@
                 }
                 if (!outBlob && (fmt === 'mp4' || fmt === 'webm')) {
                     // ultimo ripiego: registrazione in tempo reale, ma solo in un contenitore vero
-                    const stream = vid.captureStream();
+                    const v = await ensureVideo();
+                    const stream = v.captureStream();
                     const mime = fmt === 'mp4'
                         ? ['video/mp4; codecs=avc1.42E01E', 'video/mp4'].find(m => MediaRecorder.isTypeSupported(m))
                         : ['video/webm; codecs=vp9', 'video/webm'].find(m => MediaRecorder.isTypeSupported(m));
@@ -2682,9 +2773,9 @@
                         rec.ondataavailable = e => { if (e.data && e.data.size) chunks.push(e.data); };
                         rec.onerror = e => reject((e.error && e.error.message) || new Error('recorder'));
                         rec.onstop = () => resolve(new Blob(chunks, { type: mime }));
-                        rec.start(); vid.currentTime = 0; vid.play();
-                        vid.ontimeupdate = () => { pB.style.width = Math.min((vid.currentTime / vid.duration) * 100, 99) + '%'; pT.textContent = Math.round((vid.currentTime / vid.duration) * 100) + '%'; };
-                        vid.onended = () => setTimeout(() => rec.stop(), 500);
+                        rec.start(); v.currentTime = 0; v.play();
+                        v.ontimeupdate = () => { pB.style.width = Math.min((v.currentTime / v.duration) * 100, 99) + '%'; pT.textContent = Math.round((v.currentTime / v.duration) * 100) + '%'; };
+                        v.onended = () => setTimeout(() => rec.stop(), 500);
                     });
                 }
                 if (!outBlob) throw new Error(t('err.videoFmt'));
@@ -2692,7 +2783,10 @@
                 await downloadBlob(outBlob, outputName('video', realFmt, cur));
                 pB.style.width='100%'; pT.textContent=t('prog.done');
                 btn.disabled=false; btn.removeAttribute('data-custom'); btn.textContent=t('common.convert');
-            }catch(e){showToast(t('toast.error')+e.message); pC.style.display='none'; btn.disabled=false; btn.removeAttribute('data-custom'); btn.textContent=t('common.convert')}
+            }catch(e){
+                if (disk) { try { await disk.writable.abort(); } catch (e2) { } try { await disk.dir.removeEntry(disk.name); } catch (e2) { } disk = null; }
+                showToast(t('toast.error')+e.message); pC.style.display='none'; btn.disabled=false; btn.removeAttribute('data-custom'); btn.textContent=t('common.convert');
+            }
         };
     }
     // PDF: convertitore immagini/testo → PDF (jsPDF)
@@ -3132,12 +3226,12 @@
             });
         }
 
-        function maxB() { return isPremium() ? MAX_B : PREM_FREE_MAX; }
+        function maxB() { return MAX_B; }
         function setFile(fl) {
             const f = fl && fl[0];
             if (!f) return;
             if (!okFile(f, 'iso')) { showToast(t('toast.badFile')); return; }
-            if (f.size > maxB()) { showToast(isPremium() ? t('toast.isoBig') : t('toast.premLimit')); return; }
+            if (f.size > maxB()) { showToast(t('toast.isoBig')); return; }
             file = f;
             suggestName('iso', f);
             render();
@@ -3152,7 +3246,7 @@
         document.getElementById('convertBtn-iso').onclick = async () => {
             if (!file) return;
             if (!requireName('iso')) return;
-            if (file.size > maxB()) { showToast(isPremium() ? t('toast.isoBig') : t('toast.premLimit')); return; }
+            if (file.size > maxB()) { showToast(t('toast.isoBig')); return; }
             const btn = document.getElementById('convertBtn-iso'), pC = document.getElementById('progress-container-iso'), pB = document.getElementById('progress-bar-iso'), pT = document.getElementById('progress-text-iso');
             btn.disabled = true; btn.textContent = '...'; btn.setAttribute('data-custom', '');
             pC.style.display = 'block'; pB.style.width = '10%';
@@ -3181,80 +3275,13 @@
         };
     }
 
-    // ===== PREMIUM =====
-    function premState() {
-        try { return JSON.parse(localStorage.getItem('scp_prem') || 'null'); } catch (e) { return null; }
-    }
-    function isPremium() {
-        const p = premState();
-        if (!p) return false;
-        if (!p.until) return true;
-        return p.until > Date.now();
-    }
+    // ===== PREMIUM: rimosso in 6.4 (tutto gratuito, nessun blocco) =====
+    function isPremium() { return true; }
     function premLimitOk(f) {
-        if (!f) return true;
-        if (isPremium()) return true;
-        if (f.size > PREM_FREE_MAX) { showToast(t('toast.premLimit')); return false; }
+        // 6.4: nessun blocco Premium, resta solo il tetto tecnico di 30 GB
+        if (f && f.size > PREM_FREE_MAX) { showToast(t('toast.videoMax')); return false; }
         return true;
     }
-    function premRenderStatus() {
-        const el = document.getElementById('premStatus');
-        if (!el) return;
-        const p = premState();
-        if (p && isPremium()) {
-            if (p.plan === 'owner') el.textContent = t('prem.activeOwner');
-            else if (p.until) el.textContent = t('prem.active') + ' — ' + t('prem.activeUntil') + ' ' + new Date(p.until).toLocaleDateString();
-            else el.textContent = t('prem.active');
-            el.style.display = 'block';
-        } else {
-            el.style.display = 'none';
-        }
-    }
-    function premRenderCoupons() {
-        const el = document.getElementById('coupon-list');
-        if (!el) return;
-        if (!COUPONS.length) { el.innerHTML = '<p style="color:var(--text-muted);font-size:13px;margin:0;">' + t('coupon.empty') + '</p>'; return; }
-        el.innerHTML = '';
-        COUPONS.forEach(c => {
-            const d = document.createElement('div');
-            d.className = 'coupon-row';
-            d.innerHTML = '<span class="coupon-code">' + c.code + '</span><span class="coupon-desc">' + (LANG === 'en' ? (c.en || c.it) : c.it) + '</span>';
-            d.onclick = () => { try { navigator.clipboard.writeText(c.code); showToast(t('toast.copied')); } catch (e) { } };
-            el.appendChild(d);
-        });
-    }
-    async function premActivate() {
-        const inp = document.getElementById('premKeyInput');
-        const key = (inp.value || '').trim();
-        if (!key) { showToast(t('toast.premKeyReq')); return; }
-        try {
-            const r = await fetch(PREM_API, {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ key: key })
-            });
-            const j = await r.json();
-            if (j.ok) {
-                localStorage.setItem('scp_prem', JSON.stringify({ until: j.until || 0, plan: j.plan, ts: Date.now() }));
-                showToast(t('toast.premOk'));
-                premRenderStatus();
-                inp.value = '';
-            } else {
-                showToast(j.error === 'expired' ? t('toast.premExp') : t('toast.premBad'));
-            }
-        } catch (e) { showToast(t('toast.error') + ((e && e.message) || e)); }
-    }
-    function premInit() {
-        const bm = document.getElementById('premBuyM'), by = document.getElementById('premBuyY');
-        if (bm) bm.onclick = () => window.open(PREM_CHECKOUT_M, '_blank');
-        if (by) by.onclick = () => window.open(PREM_CHECKOUT_Y, '_blank');
-        const btn = document.getElementById('premActivateBtn'), inp = document.getElementById('premKeyInput');
-        if (btn) btn.onclick = premActivate;
-        if (inp) inp.onkeydown = e => { if (e.key === 'Enter') premActivate(); };
-        premRenderStatus();
-        premRenderCoupons();
-    }
-    premInit();
 
     // ===== RICERCA UNIVERSALE (LENTA) =====
     const SCAT_ICON = { img: '🖼️', video: '🎬', audio: '🎵', pdf: '📄', iso: '💿' };

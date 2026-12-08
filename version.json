@@ -1,9 +1,9 @@
 {
-  "version": "6.3.2",
-  "apk_version": "6.3.2",
-  "apk_from": "6.3.1",
-  "build": 15,
-  "changes": "6.3.2: conversione nel formato VERO per video (AVI, MKV, MOV, 3GP, GIF), immagini (AVIF, BMP, GIF) e audio (OGG, FLAC, AAC, M4A, WEBM); MP4/MOV/MKV piu' veloci (copia senza ricodifica)",
+  "version": "6.4.0",
+  "apk_version": "6.4.0",
+  "apk_from": "6.3.2",
+  "build": 16,
+  "changes": "6.4.0: tolto il blocco Premium (file fino a 30 GB per tutti); video grandi scritti direttamente su disco su Chrome/Edge (niente limiti di memoria); MP4/MOV/MKV senza ricodifica quando i codec sono compatibili",
   "apk_url": "https://github.com/pnx9-lab/studio-converter-pro/releases/download/apk/studiopro.apk",
   "download_url": "https://github.com/pnx9-lab/studio-converter-pro/releases"
 }

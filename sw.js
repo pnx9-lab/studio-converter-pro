@@ -1,4 +1,4 @@
-const CACHE_NAME = 'converter-pro-cache-v6.3.2';
+const CACHE_NAME = 'converter-pro-cache-v6.4.0';
 const ASSETS = [
   '/',
   '/index.html',
